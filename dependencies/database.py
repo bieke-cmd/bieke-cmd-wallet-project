@@ -31,6 +31,7 @@ def initialize_database():
             user_id INTEGER NOT NULL,
             account_type TEXT NOT NULL,
             balance REAL NOT NULL DEFAULT 0.0,
+            currency TEXT NOT NULL DEFAULT 'XOF',
             created_at TEXT NOT NULL,
             updated_at TEXT,
             FOREIGN KEY (user_id) REFERENCES users (user_id)
@@ -38,7 +39,7 @@ def initialize_database():
         """
     )
 
-    # # Create transactions table
+    # # Create transactions table (ancien)
     # cursor.execute(
     #     """
     #     CREATE TABLE IF NOT EXISTS transactions (
@@ -51,6 +52,28 @@ def initialize_database():
     #     )
     #     """
     # )
+    #    # Create transactions table (nouveau)/tqble des trqnsqctions
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS transactions (
+            transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            account_id INTEGER NOT NULL,
+            transaction_type TEXT NOT NULL CHECK(
+                transaction_type IN (
+                    'deposit',
+                    'withdrawal',
+                    'transfer_in',
+                    'transfer_out'
+                )
+            ),
+            amount REAL NOT NULL CHECK(amount > 0),
+            currency TEXT NOT NULL,
+            description TEXT,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (account_id) REFERENCES accounts (account_id)
+        )
+    """)
 
     conn.commit()
     conn.close()
+    #conn.commit() : enregistre les modifications dans la base SQLite.
+    #conn.close() : ferme la connexion à la base de données.
