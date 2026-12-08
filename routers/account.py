@@ -10,6 +10,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from models.account import AccountCreate
 from models.custom import CustomUser
 
+import csv
+import io
+from fastapi.responses import StreamingResponse
 
 
 from repositories.account import (
@@ -159,5 +162,68 @@ def account_statement_endpoint(
             "account": account,
             "transactions": transactions,
             "transaction_type": transaction_type ###
+        }
+    )
+
+
+# Route pour exporter l'historique des transactions au format CSV
+@router.get("/{account_id}/transactions/export")
+def export_transactions_csv(
+    account_id: int,
+    transaction_type: str = None,
+    current_user: CustomUser = Depends(get_current_user)
+):
+    # Vérifier que le compte existe
+    account = get_account_by_id(account_id)
+
+    if account is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Account not found"
+        )
+
+    # Vérifier que le compte appartient à l'utilisateur connecté
+    if account.user_id != current_user.user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only access your own accounts."
+        )
+
+    # Récupérer les transactions du compte avec le filtre éventuel
+    transactions = get_account_transactions(account_id, transaction_type)
+
+    # Créer le fichier CSV
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    # Ajouter les en-têtes du tableau
+    writer.writerow([
+        "ID",
+        "Date",
+        "Type",
+        "Montant",
+        "Devise",
+        "Description"
+    ])
+
+    # Ajouter les transactions dans le fichier CSV
+    for transaction in transactions:
+        writer.writerow([
+            transaction.transaction_id,
+            transaction.created_at,
+            transaction.transaction_type,
+            transaction.amount,
+            transaction.currency,
+            transaction.description
+        ])
+
+    output.seek(0)
+
+    # Envoyer le fichier CSV à télécharger
+    return StreamingResponse(
+        iter([output.getvalue().encode("utf-8-sig")]),
+        media_type="text/csv",
+        headers={
+            "Content-Disposition": f"attachment; filename=transactions_compte_{account_id}.csv"
         }
     )
