@@ -1,10 +1,22 @@
+# Fichiers Python temporaires
 __pycache__/
+*.py[cod]
 
-
-.env
+# Environnements virtuels
+.venv/
 venv/
 venv1/
 
+# Fichiers sensibles
+.env
+
+# Bases de données locales
 database.db
 wallet.db
 
+# Fichiers de journalisation
+wallet.log
+*.log
+
+# Tests
+.pytest_cache/

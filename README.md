@@ -88,7 +88,7 @@ Ouvrez l'url de connexion qui s'affiche dans votre terminal:
 * Pour voir les modèles : `http://127.0.0.1:8000/redoc`
 
 
-### 3. Lancer l'Application Mobile
+### 3. Configuration de l'application
 
 * Créer le fichier .env
 
@@ -97,5 +97,14 @@ Ouvrez l'url de connexion qui s'affiche dans votre terminal:
 * Mettez à jour la `SECRET_KEY`. Vous pouvez également définir des valeurs pour `OVERDRAFT_LIMIT` et `INTEREST_RATE`
 
 **NB :** `OVERDRAFT_LIMIT` représente la valeur fixe ou la limite de découvert pou un compte courant. `INTEREST_RATE` représente le taux d'intérêt qui sera utilisé pour le calcul des bénéfices à reverser sur le compte épargne. Ces données sont de type `float`
+
+---
+
+## 🧪 Exécution des tests
+
+Pour lancer les tests automatisés du projet :
+
+```bash
+uv run python -m pytest -v
 
 ### Lien GitHub : [arnaud2210 github](https://github.com/arnaud2210/wallet-project)
