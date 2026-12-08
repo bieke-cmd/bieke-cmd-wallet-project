@@ -1,6 +1,17 @@
+from fastapi import Request
+from fastapi.templating import Jinja2Templates
+from repositories.transaction import get_account_transactions
+
+
+from models.transaction import TransferRequest, AccountTransactionRequest
+from services.transaction import transfer, deposit, withdraw
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from models.account import AccountCreate
 from models.custom import CustomUser
+
+
+
 from repositories.account import (
     create_account, 
     get_account_by_id, 
@@ -13,6 +24,9 @@ router = APIRouter(
     tags=["Account Management"],
     prefix="/accounts"
 )
+templates = Jinja2Templates(directory="templates")
+
+
 
 @router.post("/create")
 def create_account_endpoint(account: AccountCreate, current_user: CustomUser = Depends(get_current_user)):
@@ -58,3 +72,90 @@ def remove_user_account(account_id: int, current_user: CustomUser = Depends(get_
     return {"message": "Account delete successfully", "data": None}
     
 
+@router.post("/transfer")
+def transfer_endpoint(
+    request: TransferRequest,
+    current_user: CustomUser = Depends(get_current_user)
+):
+    try:
+        return transfer(
+            source_account_id=request.source_account_id,
+            destination_account_id=request.destination_account_id,
+            amount=request.amount,
+            user_id=current_user.user_id
+        )
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(error)
+        )
+
+
+
+@router.post("/deposit")
+def deposit_endpoint(
+    request: AccountTransactionRequest,
+    current_user: CustomUser = Depends(get_current_user)
+):
+    try:
+        return deposit(
+            account_id=request.account_id,
+            amount=request.amount,
+            user_id=current_user.user_id
+        )
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(error)
+        )
+
+#route pour retraits
+@router.post("/withdraw")
+def withdraw_endpoint(
+    request: AccountTransactionRequest,
+    current_user: CustomUser = Depends(get_current_user)
+):
+    try:
+        return withdraw(
+            account_id=request.account_id,
+            amount=request.amount,
+            user_id=current_user.user_id
+        )
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(error)
+        )
+    
+
+# Route pour afficher le relevé de compte HTML
+@router.get("/{account_id}/statement")
+def account_statement_endpoint(
+    request: Request,
+    account_id: int,
+    current_user: CustomUser = Depends(get_current_user)
+):
+    account = get_account_by_id(account_id)
+
+    if account is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Account not found"
+        )
+
+    if account.user_id != current_user.user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only access your own accounts."
+        )
+
+    transactions = get_account_transactions(account_id)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="account_statement.html",
+        context={
+            "account": account,
+            "transactions": transactions
+        }
+    )

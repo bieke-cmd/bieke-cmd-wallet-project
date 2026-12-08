@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Relevé de compte</title>
+</head>
+<body>
+    <h1>Relevé de compte</h1>
+
+    <p><strong>Numéro du compte :</strong> {{ account.account_id }}</p>
+    <p><strong>Type de compte :</strong> {{ account.account_type.value }}</p>
+    <p><strong>Solde :</strong> {{ account.balance }} {{ account.currency }}</p>
+
+    <h2>Historique des transactions</h2>
+
+    {% if transactions %}
+    <table border="1">
+        <tr>
+            <th>ID</th>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Montant</th>
+            <th>Devise</th>
+            <th>Description</th>
+        </tr>
+
+        {% for transaction in transactions %}
+        <tr>
+            <td>{{ transaction.transaction_id }}</td>
+            <td>{{ transaction.created_at }}</td>
+            <td>{{ transaction.transaction_type.value }}</td>
+            <td>{{ transaction.amount }}</td>
+            <td>{{ transaction.currency }}</td>
+            <td>{{ transaction.description or "" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>Aucune transaction pour ce compte.</p>
+    {% endif %}
+</body>
+</html>
+
