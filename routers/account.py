@@ -128,11 +128,12 @@ def withdraw_endpoint(
         )
     
 
-# Route pour afficher le relevé de compte HTML
+# Route pour afficher le relevé de compte HTML avec filtre
 @router.get("/{account_id}/statement")
 def account_statement_endpoint(
     request: Request,
     account_id: int,
+    transaction_type: str = None, ### permet le type de transaction demandée
     current_user: CustomUser = Depends(get_current_user)
 ):
     account = get_account_by_id(account_id)
@@ -149,13 +150,14 @@ def account_statement_endpoint(
             detail="You can only access your own accounts."
         )
 
-    transactions = get_account_transactions(account_id)
+    transactions = get_account_transactions(account_id, transaction_type) ###
 
     return templates.TemplateResponse(
         request=request,
         name="account_statement.html",
         context={
             "account": account,
-            "transactions": transactions
+            "transactions": transactions,
+            "transaction_type": transaction_type ###
         }
     )

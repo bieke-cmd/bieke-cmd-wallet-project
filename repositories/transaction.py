@@ -49,18 +49,27 @@ def create_transaction(transaction: TransactionCreate) -> Transaction:
     )
 
 
-def get_account_transactions(account_id: int) -> list[Transaction]:
+def get_account_transactions(
+    account_id: int,
+    transaction_type: str = None
+) -> list[Transaction]:
+
     conn = get_db_connection()
     cursor = conn.cursor()
 
-    cursor.execute(
-        """
+    query = """
         SELECT * FROM transactions
         WHERE account_id = ?
-        ORDER BY created_at DESC
-        """,
-        (account_id,),
-    )
+    """
+    params = [account_id]
+
+    if transaction_type:
+        query += " AND transaction_type = ?"
+        params.append(transaction_type)
+
+    query += " ORDER BY created_at DESC"
+
+    cursor.execute(query, params)
 
     rows = cursor.fetchall()
     conn.close()
