@@ -92,7 +92,7 @@ Ouvrez l'url de connexion qui s'affiche dans votre terminal:
 
 * Créer le fichier .env
 
-* Copier les variables d'environnements du fichier .env.sample et placez dans le nouveau fichier .env
+* Copier les variables d'environnement définies dans le fichier .env.example dans un nouveau fichier .env, puis reinseigner les valeurs nécessaires à la configuration de l'application.
 
 * Mettez à jour la `SECRET_KEY`. Vous pouvez également définir des valeurs pour `OVERDRAFT_LIMIT` et `INTEREST_RATE`
 
@@ -107,4 +107,4 @@ Pour lancer les tests automatisés du projet :
 ```bash
 uv run python -m pytest -v
 
-### Lien GitHub : [arnaud2210 github](https://github.com/arnaud2210/wallet-project)
+### Lien GitHub : https://github.com/bieke-cmd/bieke-cmd-wallet-project
