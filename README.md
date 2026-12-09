@@ -48,7 +48,8 @@ Ce projet constitue la base sur laquelle vous devez appuyer pour développer les
 ## ⚙️ Installation et gestion des dépendances
 
 ### Pré-requis
-* Python 3.13.1 ou plus
+* Python 3.13.0 ou plus
+*uv
 
 * Installation des dépendances
 
@@ -72,7 +73,11 @@ source env/bin/activate
 
 # Installation des dépendances
 pip install -r requirements.txt
-```
+
+#Installer les dépendances de développement :
+
+uv pip install -r requirements-dev.txt
+
 
 ### 1. Démarrer le Backend (API)
 
@@ -98,9 +103,18 @@ Ouvrez l'url de connexion qui s'affiche dans votre terminal:
 
 **NB :** `OVERDRAFT_LIMIT` représente la valeur fixe ou la limite de découvert pou un compte courant. `INTEREST_RATE` représente le taux d'intérêt qui sera utilisé pour le calcul des bénéfices à reverser sur le compte épargne. Ces données sont de type `float`
 
+## 4. Création de la base de données
+
+```bash
+uv run python create_db.p
 ---
 
+## Extension réalisée :
+- Filtrage de l'historique des transactions par type.
+- Export de l'historique des transactions au format CSV
+
 ## 🧪 Exécution des tests
+
 
 Pour lancer les tests automatisés du projet :
 
